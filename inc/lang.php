@@ -208,7 +208,7 @@ const ADMIN_TEXT = [
 /** Current panel language; ?lang=tr|en|fi switches it and it is remembered in the session. */
 function admin_lang(): string {
     if (isset($_GET['lang'], ADMIN_LANGS[$_GET['lang']])) $_SESSION['admin_lang'] = $_GET['lang'];
-    return $_SESSION['admin_lang'] ?? 'en';   // English by default; TR/EN/FI switch in the top bar
+    return $_SESSION['admin_lang'] ?? 'fi';   // Finnish by default; TR/EN/FI switch in the top bar
 }
 
 /** Translate a panel key or a stored value (style, topic, screening result). Unknown keys are returned as-is. */
