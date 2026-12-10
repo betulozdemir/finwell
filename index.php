@@ -86,7 +86,7 @@ $newChatForm = fn(string $class, string $label) =>
       </div>
     </div>
     <div class="head-actions">
-      <button type="button" class="endchat" id="endBtn" hidden>
+      <button type="button" class="endchat" id="endBtn" disabled title="End the chat and rate it">
         <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
         <span>End chat</span>
       </button>

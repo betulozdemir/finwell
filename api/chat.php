@@ -48,9 +48,7 @@ function state(?array $p, string $style, array $pool): array {
         $pending = array_map(fn($v, $l) => ['value' => $v, 'label' => $l], array_keys(FREQUENCY_OPTIONS), FREQUENCY_OPTIONS);
     }
     // chat -> survey (after "End chat") -> closed (after the final ratings)
-    // The survey is due right after the screening result, or at "End chat" if no screening happened.
-    $surveyDue = $p && !$p['rated_at'] && ((int)$p['screening_step'] === 3 || $p['ended_at']);
-    $phase = !$p ? 'chat' : ($surveyDue ? 'survey' : ($p['ended_at'] ? 'closed' : 'chat'));
+    $phase = !$p || !$p['ended_at'] ? 'chat' : ($p['rated_at'] ? 'closed' : 'survey');
     return ['suggestions' => $phase === 'chat' ? $suggest : [], 'pending' => $phase === 'chat' ? $pending : null,
             'phase' => $phase, 'can_end' => $p !== null && $phase === 'chat'];
 }
@@ -74,7 +72,6 @@ $action = $_POST['action'] ?? '';
 if ($action === 'end') {
     // ---- "End chat": the bot asks the final two rating questions ----
     if (!$p || $p['ended_at']) json_out(['error' => 'Nothing to end.'], 422);
-    // Survey already answered (after the screening): just close. Otherwise ask it now.
     $body = $p['rated_at'] ? END_CHAT_MESSAGE : FINAL_SURVEY_INTRO;
     $id = add_message($p['id'], 'bot', $body);
     $pdo->prepare('UPDATE participants SET ended_at = NOW(), last_active_at = NOW() WHERE id = ?')->execute([$p['id']]);
@@ -83,20 +80,19 @@ if ($action === 'end') {
 
 if ($action === 'final_rate') {
     // ---- Final survey: overall satisfaction + perceived reliability (0-5), once ----
-    if (!$p || $p['rated_at'] || ((int)$p['screening_step'] !== 3 && !$p['ended_at'])) json_out(['error' => 'No survey pending.'], 422);
+    if (!$p || $p['rated_at'] || !$p['ended_at']) json_out(['error' => 'No survey pending.'], 422);
     $opts = ['options' => ['min_range' => 0, 'max_range' => 5]];
     $sat = filter_var($_POST['satisfaction'] ?? null, FILTER_VALIDATE_INT, $opts);
     $rel = filter_var($_POST['reliability'] ?? null, FILTER_VALIDATE_INT, $opts);
     if ($sat === false || $sat === null || $rel === false || $rel === null) json_out(['error' => 'Please answer both questions.'], 422);
     $pdo->prepare('UPDATE participants SET final_satisfaction = ?, final_reliability = ?, rated_at = NOW() WHERE id = ?')
         ->execute([$sat, $rel, $p['id']]);
-    $thanks = $p['ended_at'] ? FINAL_THANKS : SURVEY_AFTER_SCREENING_THANKS;
+    $thanks = FINAL_THANKS;
     add_message($p['id'], 'bot', $thanks);
     json_out(['ok' => true, 'thanks' => $thanks] + state(current_participant(), $style, $pool));
 }
 
 if ($p && $p['ended_at']) json_out(['error' => 'This conversation has ended.'], 409);
-if ($p && (int)$p['screening_step'] === 3 && !$p['rated_at']) json_out(['error' => 'Please answer the two questions above first.'], 409);
 
 $p = $p ?: create_participant();
 $replies = [];
@@ -120,7 +116,6 @@ if ($action === 'screen') {
         $st->execute([$p['id']]);
         $score = (int)$st->fetchColumn();
         $replies[] = ['body' => screening_result_message($score)];
-        $replies[] = ['body' => SURVEY_AFTER_SCREENING_INTRO];
         $pdo->prepare('UPDATE participants SET screening_step = 3, screening_score = ?, screening_result = ? WHERE id = ?')
             ->execute([$score, screening_result($score), $p['id']]);
     }

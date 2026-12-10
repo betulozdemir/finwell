@@ -108,7 +108,8 @@
 
   function update(state) {
     phase = state.phase;
-    endBtn.hidden = !state.can_end;
+    endBtn.hidden = phase !== 'chat';
+    endBtn.disabled = !state.can_end;   // enabled once the conversation has started
 
     // Screening question pending: show answer buttons instead of suggestions.
     quick.innerHTML = '';

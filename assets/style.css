@@ -124,7 +124,8 @@ body.app { display: flex; height: 100vh; height: 100dvh; overflow: hidden; }
   color: var(--brand); background: var(--brand-soft); border: 1px solid transparent; border-radius: 12px; padding: .5rem .9rem;
   transition: border-color .15s, background .15s;
 }
-.endchat:hover { border-color: var(--brand); }
+.endchat:hover:not(:disabled) { border-color: var(--brand); }
+.endchat:disabled { opacity: .45; cursor: not-allowed; }
 .endchat[hidden], .composer[hidden] { display: none; }
 .survey-msg { align-items: flex-start; max-width: 600px; }
 .survey-msg .avatar { margin-top: .2rem; }

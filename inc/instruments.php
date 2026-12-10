@@ -42,7 +42,7 @@ function screening_result_message(int $score): string {
     $msg .= $score >= 3
         ? "\nThis is a screening result, not a diagnosis. Talking to a mental health professional can help you understand what you're going through."
         : "\nThis is not a diagnosis. If something still feels difficult, it's always okay to reach out to a professional.";
-    return $msg;
+    return $msg . "\nFeel free to keep asking me anything. When you're done, press \"End chat\".";
 }
 
 // Opening message, per communication style.
@@ -70,8 +70,6 @@ const FINAL_QUESTIONS = [
 const FINAL_SCALE_NOTE = '0 = Not at all · 5 = Completely';
 const FINAL_THANKS = "Thank you for your feedback. This conversation has ended. Take care of yourself.";
 // The same survey right after the screening result (before "End chat"); the chat continues afterwards.
-const SURVEY_AFTER_SCREENING_INTRO = "Before we continue, please answer two short questions about my answers so far.";
-const SURVEY_AFTER_SCREENING_THANKS = "Thank you for your feedback. Feel free to keep asking me anything.";
 const END_CHAT_MESSAGE = "Thank you for chatting with me. This conversation has ended. Take care of yourself.";
 
 // Safety protocol: same response in every condition.
