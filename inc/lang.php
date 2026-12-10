@@ -1,7 +1,7 @@
 <?php
-// Researcher panel translations (TR / EN). The participant chat stays in English.
+// Researcher panel translations (TR / EN / FI). The participant chat stays in English.
 
-const ADMIN_LANGS = ['tr' => 'TR', 'en' => 'EN'];
+const ADMIN_LANGS = ['tr' => 'TR', 'en' => 'EN', 'fi' => 'FI'];
 
 const ADMIN_TEXT = [
     'tr' => [
@@ -137,12 +137,78 @@ const ADMIN_TEXT = [
         'Positive screening result' => 'Positive screening result',
         'Below screening threshold' => 'Below screening threshold',
     ],
+    'fi' => [
+        'researcher'          => 'Tutkija',
+        'login_title'         => 'Tutkijan kirjautuminen',
+        'password'            => 'Salasana',
+        'login'               => 'Kirjaudu sisään',
+        'wrong_password'      => 'Väärä salasana.',
+        'dashboard'           => 'Tutkimuksen hallintapaneeli',
+        'export_participants' => 'Vie osallistujat (CSV)',
+        'export_messages'     => 'Vie viestit (CSV)',
+        'logout'              => 'Kirjaudu ulos',
+        'stat_participants'   => 'Osallistujat',
+        'stat_screened'       => 'Seulonnan suorittaneet',
+        'stat_messages'       => 'Käyttäjien viestit',
+        'stat_flags'          => 'Turvallisuusmerkinnät',
+        'by_topic_style'      => 'Osallistujat aiheen ja viestintätyylin mukaan',
+        'topic_none'          => 'Aihetta ei tunnistettu',
+        'screening_results'   => 'Seulontatulokset',
+        'col_topic'           => 'Aihe',
+        'col_test'            => 'Testi',
+        'col_completed'       => 'Suorittaneet',
+        'col_mean'            => 'Keskipistemäärä',
+        'col_positive'        => 'Positiivinen (≥3)',
+        'participants'        => 'Osallistujat',
+        'latest_200'          => '(viimeisimmät 200)',
+        'col_code'            => 'Koodi',
+        'col_style'           => 'Tyyli',
+        'col_screening'       => 'Seulonta',
+        'col_messages'        => 'Viestit',
+        'col_started'         => 'Aloitettu',
+        'col_last_active'     => 'Viimeksi aktiivinen',
+        'view'                => 'Näytä',
+        'no_participants'     => 'Ei vielä osallistujia.',
+        'back'                => '← Takaisin hallintapaneeliin',
+        'participant'         => 'Osallistuja',
+        'safety_flag'         => 'turvallisuusmerkintä',
+        'flag'                => 'merkintä',
+        'style'               => 'Tyyli',
+        'topic'               => 'Aihe',
+        'screening'           => 'Seulonta',
+        'not_completed'       => 'ei suoritettu',
+        'started'             => 'Aloitettu',
+        'sender_user'         => 'osallistuja',
+        'sender_bot'          => 'botti',
+        'original'            => 'alkuperäinen',
+        'match'               => 'osuma',
+        'crisis'              => 'kriisi',
+        'stat_rated'          => 'Loppukyselyn täyttäneet',
+        'final_survey'        => 'Loppukysely',
+        'kvkk_consent'        => 'KVKK-suostumus',
+        'ratings_by_style'    => 'Keskustelun lopun kysely viestintätyylin mukaan',
+        'col_ratings'         => 'Osallistujat',
+        'col_satisfaction'    => 'Tyytyväisyys (ka.)',
+        'col_reliability'     => 'Luotettavuus (ka.)',
+        'rating_note'         => 'Keskustelun lopussa ("End chat"), 0–5: "Olitko tyytyväinen vastauksiin?" ja "Kuinka luotettavina pidit vastauksia?"',
+        'satisfaction'        => 'tyytyväisyys',
+        'reliability'         => 'luotettavuus',
+        'not_rated'           => 'ei arvioitu',
+        'empathetic'          => 'Empaattinen',
+        'narrative'           => 'Kerronnallinen',
+        'transparent'         => 'Läpinäkyvä',
+        'neutral'             => 'Neutraali',
+        'anxiety'             => 'Ahdistuneisuus',
+        'depression'          => 'Masennus',
+        'Positive screening result' => 'Positiivinen seulontatulos',
+        'Below screening threshold' => 'Seulontarajan alapuolella',
+    ],
 ];
 
-/** Current panel language; ?lang=tr|en switches it and it is remembered in the session. */
+/** Current panel language; ?lang=tr|en|fi switches it and it is remembered in the session. */
 function admin_lang(): string {
     if (isset($_GET['lang'], ADMIN_LANGS[$_GET['lang']])) $_SESSION['admin_lang'] = $_GET['lang'];
-    return $_SESSION['admin_lang'] ?? 'en';   // English by default; TR/EN switch in the top bar
+    return $_SESSION['admin_lang'] ?? 'en';   // English by default; TR/EN/FI switch in the top bar
 }
 
 /** Translate a panel key or a stored value (style, topic, screening result). Unknown keys are returned as-is. */

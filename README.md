@@ -28,7 +28,7 @@
 - Ayarlar `config.php`: `LLM_ENABLED`, `OLLAMA_MODEL`, `LLM_TIMEOUT`, `LLM_ADAPT_POOL_ANSWERS`, `LLM_REPLY_LANGUAGE`.
 
 ## Araştırmacı paneli
-`admin.php` (TR/EN): konu × stil dağılımı, stile göre son anket ortalamaları, tarama sonuçları, transkriptler, CSV dışa aktarma (katılımcılar + tarama maddeleri + anket + KVKK onay zamanı, mesajlar).
+`admin.php` (TR/EN/FI): konu × stil dağılımı, stile göre son anket ortalamaları, tarama sonuçları, transkriptler, CSV dışa aktarma (katılımcılar + tarama maddeleri + anket + KVKK onay zamanı, mesajlar).
 
 ## Dosyalar
 | Dosya | Görev |
@@ -37,7 +37,7 @@
 | `api/chat.php` | Sohbet JSON uç noktası (eşleştirme, konu tespiti, tarama, kriz) |
 | `inc/instruments.php` | Tarama soruları, son anket soruları, karşılama / yedek / kriz mesajları |
 | `inc/kvkk.php` | KVKK aydınlatma metni ve onay metinleri (EN/TR) |
-| `inc/lang.php` | Araştırmacı paneli çevirileri (TR/EN) |
+| `inc/lang.php` | Araştırmacı paneli çevirileri (TR/EN/FI) |
 | `inc/matcher.php` | Soru eşleştirme ve kriz tespiti |
 | `inc/llm.php` | Ollama bağlantısı, stil talimatları |
 | `config.php` | DB bilgileri, öneri sayısı, eşleşme eşiği, admin şifresi |
