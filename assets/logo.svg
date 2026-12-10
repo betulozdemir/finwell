@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- FinWell: chat bubble (assistant) + rising trend line (Fin) ending in a leaf (Well) -->
+  <defs>
+    <linearGradient id="fw-bg" x1="6" y1="4" x2="58" y2="58" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#46c2a4"/>
+      <stop offset="1" stop-color="#1f5f86"/>
+    </linearGradient>
+    <linearGradient id="fw-leaf" x1="44" y1="22" x2="55" y2="10" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#f6c453"/>
+      <stop offset="1" stop-color="#ffe08a"/>
+    </linearGradient>
+  </defs>
+
+  <!-- rounded chat bubble with tail -->
+  <path d="M16 4h32c6.6 0 12 5.4 12 12v23c0 6.6-5.4 12-12 12H28.5l-12 8.6c-1 .7-2.4 0-2.4-1.2V50.8C8.3 49.9 4 45 4 39V16C4 9.4 9.4 4 16 4z" fill="url(#fw-bg)"/>
+
+  <!-- subtle baseline -->
+  <path d="M13 41.5h33" stroke="#fff" stroke-opacity=".28" stroke-width="2" stroke-linecap="round"/>
+
+  <!-- rising trend line -->
+  <path d="M14 37l9.5-9 7.5 5.5L44.5 21" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="23.5" cy="28" r="2.6" fill="#fff"/>
+  <circle cx="31" cy="33.5" r="2.6" fill="#fff"/>
+
+  <!-- leaf at the peak -->
+  <path d="M44.5 21c-.6-6.3 3-10.4 9.8-11.2.6 6.3-3 10.4-9.8 11.2z" fill="url(#fw-leaf)"/>
+</svg>
