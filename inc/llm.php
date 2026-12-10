@@ -1,8 +1,8 @@
 <?php
 /**
- * Ollama integration: natural replies in the participant's assigned communication style.
+ * LLM integration (Groq cloud API or local Ollama): natural replies in the participant's assigned communication style.
  * Crisis messages and screening questions never go through the LLM (fixed texts only).
- * If Ollama is not reachable, every function returns null and the caller falls back to the question pool.
+ * If the LLM is not reachable, every function returns null and the caller falls back to the question pool.
  */
 
 const STYLE_GUIDES = [
@@ -39,9 +39,46 @@ function llm_style_reminder(string $style): array {
     return ['role' => 'system', 'content' => 'Reminder for your next reply. ' . STYLE_GUIDES[$style] . ' Keep it to 1-4 sentences.'];
 }
 
-/** Calls Ollama /api/chat. Returns the reply text, or null on any failure. */
-function ollama_chat(array $messages): ?string {
+/** Model name stored with each LLM reply (messages.llm_model). */
+function llm_model_name(): string {
+    return LLM_PROVIDER === 'groq' ? 'groq:' . GROQ_MODEL : OLLAMA_MODEL;
+}
+
+/** Sends the conversation to the configured provider. Returns the reply text, or null on any failure. */
+function llm_chat(array $messages): ?string {
     if (!LLM_ENABLED || !function_exists('curl_init')) return null;
+    return LLM_PROVIDER === 'groq' ? groq_chat($messages) : ollama_chat($messages);
+}
+
+/** Groq (OpenAI-compatible chat completions API). */
+function groq_chat(array $messages): ?string {
+    if (GROQ_API_KEY === '') return null;
+    $ch = curl_init('https://api.groq.com/openai/v1/chat/completions');
+    curl_setopt_array($ch, [
+        CURLOPT_POST => true,
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_HTTPHEADER => ['Content-Type: application/json', 'Authorization: Bearer ' . GROQ_API_KEY],
+        CURLOPT_CONNECTTIMEOUT => 5,
+        CURLOPT_TIMEOUT => LLM_TIMEOUT,
+        CURLOPT_POSTFIELDS => json_encode([
+            'model' => GROQ_MODEL,
+            'messages' => $messages,
+            'temperature' => 0.6,
+            'max_tokens' => 220,
+        ]),
+    ]);
+    $raw = curl_exec($ch);
+    $code = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+    if ($raw === false || $code !== 200) {
+        error_log('Groq request failed: HTTP ' . $code . ' ' . ($raw === false ? curl_error($ch) : substr((string)$raw, 0, 300)));
+        return null;
+    }
+    $text = trim((string)(json_decode($raw, true)['choices'][0]['message']['content'] ?? ''));
+    return $text === '' ? null : $text;
+}
+
+/** Local Ollama /api/chat. */
+function ollama_chat(array $messages): ?string {
     $ch = curl_init(rtrim(OLLAMA_URL, '/') . '/api/chat');
     curl_setopt_array($ch, [
         CURLOPT_POST => true,
@@ -64,7 +101,7 @@ function ollama_chat(array $messages): ?string {
     return $text === '' ? null : $text;
 }
 
-/** Last few turns of the conversation, in Ollama's message format. */
+/** Last few turns of the conversation, in chat-message format. */
 function llm_history(int $pid, int $limit = 10): array {
     $st = db()->prepare("SELECT sender, body FROM messages WHERE participant_id = ? AND is_crisis = 0 ORDER BY id DESC LIMIT $limit");
     $st->execute([$pid]);
@@ -89,7 +126,7 @@ function llm_reply(array $p, string $userMessage, ?array $reference = null): ?st
     $history = llm_history($p['id']);
     if ($history && end($history)['role'] === 'user' && end($history)['content'] === $userMessage) array_pop($history);
     $messages = [...$messages, ...$history, llm_style_reminder($p['style']), ['role' => 'user', 'content' => $userMessage]];
-    $reply = ollama_chat($messages);
+    $reply = llm_chat($messages);
     return $reply === null ? null : llm_enforce_style($p['style'], $reply);
 }
 

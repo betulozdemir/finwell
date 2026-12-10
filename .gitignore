@@ -1,4 +1,5 @@
-config.php
+config.local.php
 _preview*.php
 *.log
 .vscode/
+.vercel/

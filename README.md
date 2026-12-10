@@ -3,7 +3,7 @@
 ## Kurulum
 1. `database.sql` dosyasını MySQL'e yükleyin (veritabanını ve 160 cevaplık havuzu oluşturur):
    `mysql -uroot < database.sql`
-2. `config.example.php` dosyasını `config.php` olarak kopyalayın; veritabanı bilgilerini ve **ADMIN_PASSWORD** değerini düzenleyin (`config.php` git'e eklenmez).
+2. `config.local.example.php` dosyasını `config.local.php` olarak kopyalayın ve **ADMIN_PASSWORD** değerini yazın (bu dosya git'e eklenmez). Diğer ayarlar `config.php` içinde; hepsi aynı adlı ortam değişkeniyle de verilebilir.
 3. Çalıştırma (ağdaki diğer cihazlar da erişebilir):
    `php -S 0.0.0.0:8000` → http://<bilgisayarın-IP-adresi>:8000
 
@@ -42,3 +42,21 @@
 | `inc/llm.php` | Ollama bağlantısı, stil talimatları |
 | `config.php` | DB bilgileri, öneri sayısı, eşleşme eşiği, admin şifresi |
 | `assets/` | Logo, tasarım (CSS), sohbet arayüzü (JS) |
+
+## Vercel'de yayınlama
+- `vercel.json` PHP'yi `vercel-php` ile çalıştırır (bölge: Frankfurt). Sayfalar `api/index.php`, `api/admin.php`, `api/export.php` üzerinden açılır; `inc/`, `config.php` gibi dosyalar dışarıya kapalıdır.
+- Vercel'de oturumlar MySQL'deki `sessions` tablosunda tutulur (`SESSION_DRIVER=db`, Vercel'de otomatik).
+- Veritabanı: TiDB Cloud Starter (MySQL uyumlu). `database.sql` oraya yüklenir.
+- LLM: `GROQ_API_KEY` verilirse Groq kullanılır, yoksa yerel Ollama.
+- Vercel → Project → Settings → Environment Variables:
+
+| Ad | Değer |
+|---|---|
+| `DB_HOST` | TiDB host |
+| `DB_PORT` | `4000` |
+| `DB_NAME` | `mh_chatbot` |
+| `DB_USER` | TiDB kullanıcı adı |
+| `DB_PASS` | TiDB şifresi |
+| `DB_SSL` | `true` |
+| `GROQ_API_KEY` | Groq API anahtarı |
+| `ADMIN_PASSWORD` | panel şifresi |

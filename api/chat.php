@@ -143,12 +143,12 @@ if ($action === 'screen') {
             // Matched question: the dataset answer, word for word (controlled stimulus).
             $replies[] = ['body' => $best['answer'], 'qa_id' => (int)$best['id'], 'score' => $score];
         } else {
-            // Small talk, unmatched messages (or adapted pool answers): natural reply from Ollama in the assigned style.
+            // Small talk, unmatched messages (or adapted pool answers): natural reply from the LLM in the assigned style.
             $llm = llm_reply($p, $message, $hit ? $best : null);
             if ($llm !== null) {
-                $replies[] = ['body' => $llm, 'qa_id' => $hit ? (int)$best['id'] : null, 'score' => $score, 'llm' => OLLAMA_MODEL];
+                $replies[] = ['body' => $llm, 'qa_id' => $hit ? (int)$best['id'] : null, 'score' => $score, 'llm' => llm_model_name()];
             } else {
-                // Ollama not available: behave as before.
+                // LLM not available: behave as before.
                 $replies[] = $hit ? ['body' => $best['answer'], 'qa_id' => (int)$best['id'], 'score' => $score]
                                   : ['body' => FALLBACKS[$style], 'score' => $score];
             }

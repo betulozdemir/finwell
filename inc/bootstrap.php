@@ -8,19 +8,59 @@ require_once __DIR__ . '/kvkk.php';
 require_once __DIR__ . '/llm.php';
 
 date_default_timezone_set(APP_TIMEZONE);
-session_start();
 
 function db(): PDO {
     static $pdo = null;
     if ($pdo === null) {
+        $opts = [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC];
+        if (DB_SSL) {
+            // Cloud databases (TiDB Cloud, Aiven, ...) require an encrypted connection; verify it with the system CA bundle.
+            foreach (['/etc/pki/tls/certs/ca-bundle.crt', '/etc/ssl/certs/ca-certificates.crt', '/etc/ssl/cert.pem'] as $ca) {
+                if (is_file($ca)) { $opts[PDO::MYSQL_ATTR_SSL_CA] = $ca; break; }
+            }
+            $opts[PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT] = true;
+        }
         $pdo = new PDO(
-            'mysql:host=' . DB_HOST . ';dbname=' . DB_NAME . ';charset=utf8mb4',
-            DB_USER, DB_PASS,
-            [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC]
+            'mysql:host=' . DB_HOST . ';port=' . DB_PORT . ';dbname=' . DB_NAME . ';charset=utf8mb4',
+            DB_USER, DB_PASS, $opts
         );
+        $pdo->exec("SET time_zone = '" . (new DateTime())->format('P') . "'");   // NOW() in the study's time zone
     }
     return $pdo;
 }
+
+/** Sessions stored in MySQL: needed on serverless hosting (Vercel), where requests may run on different instances. */
+final class DbSessionHandler implements SessionHandlerInterface {
+    public function open(string $path, string $name): bool { return true; }
+    public function close(): bool { return true; }
+    public function read(string $id): string|false {
+        $st = db()->prepare('SELECT data FROM sessions WHERE id = ?');
+        $st->execute([$id]);
+        return (string)($st->fetchColumn() ?: '');
+    }
+    public function write(string $id, string $data): bool {
+        db()->prepare('INSERT INTO sessions (id, data, updated_at) VALUES (?, ?, ?)
+                       ON DUPLICATE KEY UPDATE data = VALUES(data), updated_at = VALUES(updated_at)')
+            ->execute([$id, $data, time()]);
+        return true;
+    }
+    public function destroy(string $id): bool {
+        db()->prepare('DELETE FROM sessions WHERE id = ?')->execute([$id]);
+        return true;
+    }
+    public function gc(int $max_lifetime): int|false {
+        $st = db()->prepare('DELETE FROM sessions WHERE updated_at < ?');
+        $st->execute([time() - $max_lifetime]);
+        return $st->rowCount();
+    }
+}
+
+if (SESSION_DRIVER === 'db') {
+    session_set_save_handler(new DbSessionHandler(), true);
+}
+$https = ($_SERVER['HTTPS'] ?? '') === 'on' || ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https';
+session_set_cookie_params(['httponly' => true, 'samesite' => 'Lax', 'secure' => $https]);
+session_start();
 
 /** Two-tone logo text: "FinWell" -> Fin<b>Well</b> (the part after the first capital-letter break is highlighted). */
 function wordmark(): string {

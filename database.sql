@@ -11,6 +11,13 @@ DROP TABLE IF EXISTS screening_answers;
 DROP TABLE IF EXISTS participants;
 DROP TABLE IF EXISTS qa_pool;
 
+CREATE TABLE IF NOT EXISTS sessions (     -- PHP sessions (used when SESSION_DRIVER = 'db', e.g. on Vercel)
+  id VARCHAR(128) NOT NULL PRIMARY KEY,
+  data MEDIUMBLOB NOT NULL,
+  updated_at INT UNSIGNED NOT NULL,
+  INDEX (updated_at)
+) ENGINE=InnoDB;
+
 CREATE TABLE qa_pool (
   id INT AUTO_INCREMENT PRIMARY KEY,
   item VARCHAR(10) NOT NULL,              -- question id from the dataset (A1..A20, D1..D20)

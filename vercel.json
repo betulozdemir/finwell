@@ -1,0 +1,14 @@
+{
+  "regions": ["fra1"],
+  "functions": {
+    "api/*.php": { "runtime": "vercel-php@0.7.4", "maxDuration": 30 }
+  },
+  "routes": [
+    { "src": "/", "dest": "/api/index.php" },
+    { "src": "/(index|admin|export)\\.php", "dest": "/api/$1.php" },
+    { "src": "/api/chat\\.php", "dest": "/api/chat.php" },
+    { "src": "/assets/(.*)", "dest": "/assets/$1" },
+    { "src": "/favicon\\.ico", "dest": "/assets/logo.svg" },
+    { "src": "/(.*)", "status": 404, "dest": "/assets/404.html" }
+  ]
+}

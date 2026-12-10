@@ -13,7 +13,7 @@ if (empty($_SESSION['admin'])) {
     $error = '';
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         csrf_check();
-        if (hash_equals(ADMIN_PASSWORD, (string)($_POST['password'] ?? ''))) {
+        if (ADMIN_PASSWORD !== '' && hash_equals(ADMIN_PASSWORD, (string)($_POST['password'] ?? ''))) {
             session_regenerate_id(true);
             $_SESSION['admin'] = true;
             redirect('admin.php');
